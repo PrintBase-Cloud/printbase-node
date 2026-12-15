@@ -66,7 +66,7 @@ export class PrintBase {
    */
   async createPrintJob(params: CreatePrintJobParams): Promise<PrintJob> {
     const body = buildCreatePrintJobBody(params);
-    return this.request<PrintJob>("POST", "/v1/print-jobs", body);
+    return this.request<PrintJob>("POST", "/v1/print-jobs", body, params.idempotencyKey);
   }
 
   /** List print jobs. */
@@ -112,12 +112,18 @@ export class PrintBase {
     }
   }
 
-  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  private async request<T>(method: string, path: string, body?: unknown, key?: string): Promise<T> {
     const headers: Record<string, string> = {
       authorization: `Bearer ${this.apiKey}`,
       "user-agent": USER_AGENT,
       accept: "application/json",
     };
+    if (key !== undefined) {
+      if (typeof key !== "string" || !/^[!-~]{1,128}$/.test(key)) {
+        throw new ValidationError("Invalid idempotencyKey");
+      }
+      headers["idempotency-key"] = key;
+    }
     let payload: string | undefined;
     if (body !== undefined) {
       headers["content-type"] = "application/json";
@@ -127,6 +133,7 @@ export class PrintBase {
     const response = await fetch(this.server + path, {
       method,
       headers,
+      redirect: "error",
       body: payload,
       signal: AbortSignal.timeout(this.timeoutMs),
     });

@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/PrintBase-Cloud/printbase-node"
+    "url": "git+https://github.com/PrintBase-Cloud/printbase-node.git"
   },
   "type": "module",
   "engines": {

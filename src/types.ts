@@ -60,6 +60,8 @@ export type PrintJobEvent = Record<string, unknown>;
 
 /** Parameters for {@link PrintBase.createPrintJob}. */
 export interface CreatePrintJobParams {
+  /** Reuse only for retries of the same print request. */
+  idempotencyKey?: string;
   /** Printer code (int64). Exactly one of printerCode / printerId is required. Prefer printerCode. */
   printerCode?: number | bigint;
   /** Printer id. Exactly one of printerCode / printerId is required. */

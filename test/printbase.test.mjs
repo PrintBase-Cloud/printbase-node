@@ -84,6 +84,7 @@ test("createPrintJob base64-encodes bytes and omits unset fields", async () => {
 
   const bytes = new TextEncoder().encode("^XA^FDhello^FS^XZ");
   const job = await client.createPrintJob({
+    idempotencyKey: "label-42",
     printerCode: 12345,
     contentType: "raw",
     content: bytes,
@@ -93,6 +94,7 @@ test("createPrintJob base64-encodes bytes and omits unset fields", async () => {
   assert.equal(requests.length, 1);
   assert.equal(requests[0].method, "POST");
   assert.equal(requests[0].path, "/v1/print-jobs");
+  assert.equal(requests[0].headers["idempotency-key"], "label-42");
   assert.equal(requests[0].headers["content-type"], "application/json");
   assert.deepEqual(requests[0].body, {
     printer_code: 12345,
